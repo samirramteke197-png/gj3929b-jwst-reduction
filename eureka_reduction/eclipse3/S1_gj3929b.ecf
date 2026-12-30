@@ -1,0 +1,64 @@
+
+suffix              uncal
+maximum_cores       'none'
+testing_S1          False
+# pmap              1364
+skip_saturation     False
+skip_refpix         False
+skip_linearity      False
+skip_dark_current   False
+skip_firstframe     True
+skip_lastframe      False
+skip_rscd           True
+skip_emicorr        True
+skip_jump           False
+jump_rejection_threshold   6.0
+# minimum_sigclip_groups   100
+
+# ramp_fit_algorithm  'OLS_C'
+
+
+# ramp_fit_suppress_one_group  True
+
+
+#Ramp fitting / saturation flag tuning (advanced, optional) ---
+# update_sat_flags    False
+# expand_prev_group   False
+# dq_sat_mode         percentile
+# dq_sat_percentile   50
+# These four give finer control over how aggressively saturation is flagged
+# (e.g. flag a pixel as saturated if it's saturated in X% of integrations).
+# Leave commented/False unless you've specifically diagnosed that the
+# default CRDS saturation reference file is too conservative or too lax
+# for your target's brightness.
+
+# --- Custom calibration file overrides (rarely needed) ---
+# custom_linearity    False
+# linearity_file      /path/to/custom/linearity.fits
+# custom_mask         False
+# mask_file           /path/to/custom/mask.fits
+# Override the default CRDS linearity correction or bad-pixel mask with your
+# own file. Only relevant if you've identified a specific problem with the
+# default CRDS reference file for your dataset — not needed for a standard run.
+
+# --- Diagnostics ---
+isplots_S1          3
+nplots              5
+hide_plots          True
+verbose             True
+# isplots_S1: how many diagnostic plots (1=few, 3=some, 5=many).
+# nplots: how many integrations to show in per-integration figures.
+# hide_plots: save plots to file instead of popping up windows (keep True on
+#             a remote server).
+# verbose: print detailed step-by-step info to the log.
+
+# --- Project directory ---
+topdir              /mnt/data1/samir/Eureka/gj3929b/eclipse3/
+# Root folder for this project. Everything below is relative to this.
+
+# Directories relative to topdir
+inputdir            data
+# Folder containing your _uncal.fits files.
+
+outputdir           S1
+# Folder where Stage 1 output (_rateints.fits etc.) will be saved.

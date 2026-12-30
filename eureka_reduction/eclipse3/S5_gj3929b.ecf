@@ -1,0 +1,36 @@
+ncpu                8
+allapers            False
+multwhite           False
+
+fit_par             ./S5_gj3929b.epf
+
+verbose             False
+
+fit_method          [lsq,emcee]
+
+run_myfuncs         [batman_ecl,polynomial,xpos,ypos]
+
+compute_ltt         True
+num_planets         1
+force_positivity    False
+
+manual_clip         [[0,770]]
+
+lsq_method          Powell
+lsq_tol             1e-7
+lsq_maxiter         None
+
+old_chain           None
+lsq_first           True
+run_nsteps          3000
+run_nwalkers        200
+run_nburn           100
+interp              False
+isplots_S5          5
+nbin_plot           200
+hide_plots          True
+verbose             False
+
+topdir              /mnt/data1/samir/Eureka/gj3929b/eclipse3
+inputdir            S4
+outputdir           S5

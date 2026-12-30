@@ -1,0 +1,8 @@
+eureka-jwst
+numpy
+scipy
+matplotlib
+astropy
+pandas
+jupyter
+POSEIDON-retrievals

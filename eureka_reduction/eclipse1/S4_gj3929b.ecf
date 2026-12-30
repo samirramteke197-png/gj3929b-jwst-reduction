@@ -1,0 +1,99 @@
+
+
+# --- Wavelength / channel binning ---
+nspecchan           1
+# Number of channels to bin the data into. MIRI F1500W is a single
+# broadband filter with no dispersed spectrum, so there is exactly ONE
+# channel — set this to 1 (not None, which is for unbinned spectroscopy).
+
+compute_white       True
+# Also compute the white-light (band-integrated) curve. With nspecchan=1
+# this is essentially the same as your one channel, but harmless to leave True.
+
+wave_min            13.5
+wave_max            16.5
+# Wavelength range in microns covered by the MIRI F1500W filter bandpass.
+# This just labels which wavelength range the single channel represents —
+# it isn't used to extract anything new since there's no spectrum.
+
+wave_input          None
+# Path to a custom pre-defined wavelength-bin file. Not needed for a
+# single-channel photometric reduction — leave None.
+
+allapers            False
+# If True, runs Stage 4 on every aperture/background combination tried in
+# Stage 3. Leave False unless you deliberately tried multiple photap/skyin
+# combinations in Stage 3 and want to compare all of them here.
+
+# --- Outlier masking across wavelength (inactive for single channel) ---
+# mad_sigma         7
+# mad_box_width     21
+# These flag wavelength-element outliers using a rolling-median MAD test.
+# With only one channel (nspecchan=1) there's nothing to compare across
+# wavelength, so these have no real effect here — listed for completeness.
+
+# --- Drift correction (spectroscopy-only, not applicable) ---
+# recordDrift, correctDrift, drift_preclip, drift_postclip, drift_range,
+# drift_hw, drift_iref, sub_mean, sub_continuum, highpassWidth
+# All of these correct for spectral drift/jitter or continuum subtraction
+# in a 1D spectrum. None of this applies to single-channel MIRI photometry
+# — omit entirely.
+
+# --- Sigma clipping (this is the one that matters for your light curve) ---
+clip_unbinned       False
+# Whether to sigma-clip the unbinned 1D time series. With nspecchan=1 the
+# "unbinned" and "binned" series are effectively the same thing, so this
+# mostly just controls whether clipping happens before or after binning —
+# leave False and let clip_binned (below) do the work.
+
+clip_binned         True
+# Sigma-clip the (effectively single-channel) binned light curve — this is
+# where your eclipse-depth-scale outliers actually get removed.
+
+sigma               4
+# Outlier threshold in standard deviations from the rolling median. Lower
+# (e.g. 4) is more aggressive than the spectroscopy default (10) — needed
+# here because your eclipse signal is only a few hundred ppm, so even
+# moderate outliers can swamp it if left in.
+
+box_width           10
+# Width (in number of data points) of the rolling-median box-car filter
+# used to detect outliers.
+
+maxiters            5
+# Number of sigma-clipping iterations to perform.
+
+boundary            fill
+# How to handle the edges of the time series during clipping. 'fill'
+# (recommended) extends boundary values using the median of all points.
+
+fill_value          mask
+# What to do with flagged outliers. 'mask' (recommended) removes them from
+# the light curve entirely rather than replacing their value.
+
+# --- Limb darkening (not relevant for secondary eclipse) ---
+compute_ld          False
+# Limb darkening describes how a TRANSITING planet's silhouette interacts
+# with the star's brightness profile — it's not relevant when measuring a
+# SECONDARY ECLIPSE (planet disappearing behind the star), so leave False.
+# (If you ever fit a transit instead of an eclipse, you'd set this True and
+# fill in metallicity/teff/logg/exotic_ld_* below.)
+
+# metallicity        0.0     # only used if compute_ld=True
+# teff               TEFF_K  # only used if compute_ld=True
+# logg               LOGG    # only used if compute_ld=True
+
+# --- Diagnostics ---
+isplots_S4          5
+vmin                0.97
+vmax                1.03
+time_axis           'y'
+hide_plots          True
+verbose             True
+# Same meaning as the equivalent Stage 3 settings.
+
+# --- Project directory ---
+topdir              /mnt/data1/samir/Eureka/gj3929b/eclipse1/
+inputdir            S3
+outputdir           S4
+# inputdir must point to the specific Stage 3 run folder.

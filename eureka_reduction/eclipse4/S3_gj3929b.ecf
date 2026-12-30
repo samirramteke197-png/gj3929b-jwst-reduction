@@ -1,0 +1,169 @@
+
+ncpu                7
+# Cores used for the parallelized part of Stage 3 (background subtraction
+# per integration). Respect your server's per-user core allowance here.
+
+nfiles              1
+# Max number of data files (segments) batched together at once. Keep at 1
+# for stability/predictable memory use unless you have a specific reason
+# to batch more.
+
+max_memory          0.15
+# Max fraction of RAM used by loaded data files (0-1). Eureka! will reduce
+# nfiles automatically if needed to respect this. Note actual peak usage
+# during sigma clipping can exceed this slightly — keep this conservative
+# (<=0.5) on a shared machine.
+
+indep_batches       False
+# Whether to treat each batch of files independently. Keep False unless you
+# have a specific reason — True can introduce jump discontinuities between
+# batches in the combined light curve.
+
+suffix              calints
+# File suffix Stage 3 looks for — the output of Stage 2.
+
+# pmap                1364
+# Same CRDS context-pinning as Stage 1/2, for consistency if you've set it.
+
+# --- Photometry mode (the critical switch for this whole setup) ---
+photometry          True
+# Tells Eureka! this is imaging photometry, not spectroscopy. Must be True
+# for MIRI F1500W broadband data — there's no spectrum to extract, only a
+# single flux value per integration.
+
+calibrated_spectra  False
+# False (default): convert images to electrons for easier noise estimation.
+# True: convert to mJy instead — only useful if you specifically want
+# flux-calibrated photometry in physical units.
+
+spec_hw             0
+# Spectral half-width — a spectroscopy-mode parameter that Eureka! v1.3
+# still requires to be present even in photometry mode. Set to 0; it has
+# no effect when photometry=True, but its absence causes a crash.
+
+# --- Frame cropping (MIRI-specific defaults) ---
+# ywindow           None
+# xwindow           None
+# subarray_halfwidth  75
+# For MIRI photometry specifically, leaving xwindow/ywindow as None makes
+# Eureka! automatically crop to a box of half-width subarray_halfwidth
+# (default 75 px) centered on the approximate centroid. This is usually
+# fine to leave at defaults — only override if your target sits oddly in
+# the frame or you've diagnosed a need for a different crop size.
+
+# --- Aperture and centroiding (the choices that matter most) ---
+phot_method         photutils
+# Library used to do the actual aperture photometry. 'photutils' is the
+# standard, well-tested choice. ('poet' and 'optimal' are alternatives.)
+
+aperture_shape      circle
+# Shape of both the target aperture and the sky annulus. 'circle' is the
+# natural choice for a point source like a star — no reason to change this
+# for photometry of an unresolved star.
+
+aperture_edge       exact
+# How pixels at the aperture boundary are handled. 'exact' weights each
+# edge pixel by the fraction of its area inside the aperture (more
+# accurate); 'center' only includes a pixel if its center falls inside.
+# 'exact' is the better default for precise photometry.
+
+moving_centroid     False
+# False (recommended): aperture stays fixed at the median centroid location
+# across all integrations. True would let the aperture track the centroid
+# every integration — usually not needed unless you see significant drift.
+
+skip_apphot_bg      False
+# Keep False — this performs the background subtraction within the
+# aperture photometry step itself (subtracting the sky annulus flux from
+# the target aperture flux). Don't skip this for a normal reduction.
+
+centroid_method     mgmc
+# 'mgmc' (median-grid, then per-integration refit) is the current
+# recommended method. 'fgc' is legacy and not currently recommended.
+
+centroid_tech       com
+# Centroiding technique used by mgmc. 'com' (center of mass) is the
+# recommended option; alternatives are '1dg'/'2dg' (Gaussian fits).
+
+ctr_guess           [X_PIXEL, Y_PIXEL]
+# Initial [x,y] guess for the star's position — set this from your Stage 1
+# median-frame plot (visually identify where the star is). Speeds up and
+# stabilizes centroiding versus letting it search the whole frame.
+# Alternatively set to 'fits' to use the FITS header's approximate position,
+# or None to search the full frame (can sometimes fail).
+
+ctr_cutout_size     15
+# Pixel half-width around the centroid guess used for the precise second
+# centroiding pass. 15 is the recommended value for MIRI photometry.
+
+gauss_frame         15
+# Half-width of the box used to estimate the PSF's Gaussian width during
+# centroiding. ~15 is recommended for MIRI photometry (larger, ~100, would
+# be used for defocused NIRCam photometry instead).
+
+# --- Aperture and sky annulus sizes (in pixels) ---
+photap              5
+# Radius of the photometric aperture. Too small misses real stellar flux;
+# too large picks up extra background noise. ~4-5 px is a reasonable
+# starting point for MIRI F1500W — tune and compare against the published
+# eclipse depth if available.
+
+skyin               8
+# Inner radius of the background annulus (must be larger than photap so it
+# doesn't overlap the star's PSF).
+
+skywidth            5
+# Width of the background annulus, i.e. it spans from skyin to skyin+skywidth.
+# NOTE: a previous run used skywidth=5 (annulus 8-13 px) while another used
+# skywidth=12 (annulus 8-20 px) — these give different background estimates.
+# Keep this consistent across eclipses/visits you intend to combine later.
+
+# --- Bad pixel / outlier handling ---
+dqmask              True
+# Masks pixels flagged "do not use" in the data-quality array. Keep True.
+
+interp_method       linear
+# How to interpolate over masked bad pixels. 'linear' is a reasonable
+# default; 'nearest'/'cubic' are alternatives, None disables interpolation.
+
+oneoverf_corr       None
+# 1/f noise correction — this is a NIRCam-specific detector artifact
+# (long-axis read noise pattern). Not applicable to MIRI; leave as None.
+
+ff_outlier          True
+# True: search the full frame for outliers when rejecting bad time-series
+# points (recommended for shallow eclipses like yours, since the background
+# region alone may not capture all relevant noise). False would restrict
+# the search to just the background region (better suited to deep transits).
+
+bg_thresh           [4,4]
+# Two-iteration sigma threshold for outlier rejection along the time axis.
+# [4,4] means two passes of 4-sigma clipping on every pixel's time series.
+
+# --- Diagnostics ---
+isplots_S3          5
+nplots              5
+vmin                0.97
+vmax                1.03
+time_axis           'y'
+testing_S3          False
+hide_plots          True
+save_output         True
+save_fluxdata       True
+verbose             True
+# isplots_S3/nplots: plot verbosity (5 = many, for learning purposes).
+# vmin/vmax: color-bar limits for the normalized-flux diagnostic image.
+# time_axis: orientation of time axis in that same figure.
+# testing_S3: True = only process the last (usually smallest) segment, 5
+#             integrations only — fast sanity check before a full run.
+# save_output: must be True for Stage 4 to have anything to read.
+# save_fluxdata: saves the larger FluxData.h5 files (useful for debugging
+#                or comparing different aperture/background choices, but
+#                can use significant disk space if trying many combinations).
+
+# --- Project directory ---
+topdir              /mnt/data1/samir/Eureka/gj3929b/eclipse4/
+inputdir            S2
+outputdir           S3
+# inputdir must point to the specific Stage 2 run folder containing
+# _calints.fits files.

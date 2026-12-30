@@ -1,0 +1,50 @@
+
+suffix              rateints
+# File suffix Stage 2 looks for — the output of Stage 1.
+
+# pmap                1364
+# Same CRDS context-pinning option as in Stage 1. Set the same number here
+# if you've pinned it in Stage 1, so both stages use identical reference files.
+
+# --- skip_* steps ---
+# For MIRI photometry, the standard combination is:
+skip_flat_field     True
+# Recommended True for raw photometry: skipping flat field here and letting
+# Stage 3's photometry/background handling deal with residual flat field
+# effects is the standard approach for MIRI TSO photometry.
+# (Set to False instead if you specifically want flux-calibrated stellar
+# spectra/photometry in physical units rather than electrons.)
+
+skip_photom         True
+# Recommended True: skipping the absolute photometric calibration step
+# gives better uncertainty estimates out of Stage 3's own photometry.
+# Set to False only if you want calibrated stellar photometry in MJy/sr.
+
+skip_wavecorr       True
+skip_extract_1d     True
+# Both irrelevant for imaging photometry (these relate to wavelength
+# correction and 1D spectral extraction, which apply to spectroscopic modes
+# like NIRSpec/NIRCam grism, not MIRI broadband imaging). Keep True.
+
+# --- Diagnostics ---
+testing_S2          False
+# If True: outputs won't be saved and plots won't be made — quick sanity
+# check that the code runs without committing to a full run.
+
+hide_plots          True
+# Note: Stage 2 itself produces essentially no diagnostic plots regardless —
+# it's a pure calibration step. This setting exists for consistency across
+# stages but won't visibly change much here.
+
+# --- Project directory ---
+topdir              /mnt/data1/samir/Eureka/gj3929b/eclipse1/
+# Root folder — must match Stage 1's topdir (or point to wherever Stage 1
+# output actually lives).
+
+# Directories relative to topdir
+inputdir            S1
+# Must point to the SPECIFIC Stage 1 run folder (e.g. S1_2026-06-12_xxx_run1),
+# not just "S1" — Eureka! needs the exact folder containing _rateints.fits.
+
+outputdir           S2
+# Folder where Stage 2 output (_calints.fits) will be saved.

@@ -1,0 +1,12 @@
+suffix              rateints
+skip_wavecorr       False
+skip_flat_field    False
+skip_photom         True
+skip_extract_1d     False
+hide_plots          True
+
+topdir              /mnt/data1/samir/Eureka/gj3929b/eclipse1
+inputdir            S1
+outputdir           S2
+
+

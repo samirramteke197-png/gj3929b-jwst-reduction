@@ -1,0 +1,59 @@
+# Eureka! Control File for Stage 3: Data Reduction
+# Target: TRAPPIST-1b or LHS 1140 b secondary eclipse
+
+ncpu            8
+nfiles          1
+max_memory      0.18
+indep_batches   False
+suffix          calints
+
+# Photometry mode
+photometry       True
+calibrated_spectra  False
+
+# MIRI photometry aperture extraction
+phot_method      photutils
+aperture_shape   circle
+aperture_edge    exact
+moving_centroid  False
+skip_apphot_bg   False
+
+# Aperture and sky annulus, in pixels
+photap           5
+skyin            8
+skywidth         5
+
+# Centroiding
+centroid_method  mgmc
+centroid_tech    com
+ctr_guess        None
+ctr_cutout_size  15
+gauss_frame      15
+
+# Bad pixel / correction options
+dqmask           True
+interp_method    linear
+oneoverf_corr    None
+
+# Outlier rejection
+ff_outlier       True
+bg_thresh        [4,4]
+
+# Diagnostics
+isplots_S3       3
+nplots           5
+vmin             0.97
+vmax             1.03
+time_axis        'y'
+testing_S3       False
+hide_plots       True
+save_output      True
+save_fluxdata    True
+verbose          True
+
+# Project directory
+topdir           /mnt/data1/samir/Eureka/gj3929b/eclipse1
+
+# Directories relative to topdir
+inputdir         S2
+outputdir        S3

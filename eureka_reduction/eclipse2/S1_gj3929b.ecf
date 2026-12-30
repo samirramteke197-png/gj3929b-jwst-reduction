@@ -1,0 +1,136 @@
+
+
+suffix              uncal
+# File suffix Stage 1 looks for. 'uncal' = raw, unprocessed detector reads.
+# This is how Eureka! finds your input files in inputdir.
+
+maximum_cores       'none'
+# Fraction of CPU cores used for the jump step and ramp fitting.
+# ONLY accepts the strings 'none' / 'quarter' / 'half' / 'all' — never a raw
+# number. Use environment variables (OMP_NUM_THREADS etc. in your run script)
+# to cap total usage further if you're on a shared machine.
+
+testing_S1          False
+# If True: only one file is processed, nothing is saved, no plots made.
+# Use this for a fast sanity-check that the ECF/paths are correct before
+# committing to a full multi-segment run.
+
+# --- CRDS and calibration context ---
+# pmap              1364
+# Optional. Pins CRDS to one exact calibration-file snapshot (just the number,
+# no "jwst_" prefix or ".pmap"). Leave commented out while learning/testing —
+# CRDS will just use whatever context is current. Uncomment and set a fixed
+# number once you're producing a result you intend to report, so the same
+# calibration files are used every time you rerun it.
+
+# --- Detector correction steps (skip_* family) ---
+skip_saturation     False
+# Saturation flagging. Keep False — flags pixels where the charge well filled
+# completely; those groups are excluded from the ramp fit. Never skip this.
+
+skip_refpix         False
+# Reference pixel correction. Keep False — uses the detector's reference
+# pixels (around the edges) to track and remove electronic drift/offset.
+
+skip_linearity      False
+# Linearity correction. Keep False — corrects for the fact that detector
+# response isn't perfectly proportional to incoming flux at all charge levels.
+
+skip_dark_current   False
+# Dark current subtraction. Keep False — removes charge that accumulates even
+# with zero incoming light (thermal noise in the detector itself).
+
+skip_firstframe     False
+# MIRI-specific. The very first group of each integration often behaves
+# differently (residual charge from the previous integration). Keep False
+# for MIRI TSO — recommended default, though you can experiment with True.
+
+skip_lastframe      False
+# MIRI-specific. The final group of each integration can also be anomalous.
+# Same logic as skip_firstframe — keep False for MIRI TSO as the default.
+
+skip_rscd           True
+# Reset Switch Charge Decay correction. Skipped by default for MIRI TSO —
+# this correction targets behavior in non-TSO MIRI exposures and isn't
+# needed/recommended for time-series observations.
+
+skip_emicorr        True
+# Electromagnetic interference correction. Skipped by default — this
+# targets specific stray-light/EMI patterns not generally relevant to
+# MIRI imaging TSO. (If you ever set this False, see emicorr_algorithm below.)
+
+# emicorr_algorithm  'joint'
+# Only matters if skip_emicorr is False. 'joint' (default) works for any
+# number of groups; 'sequential' is legacy and performs poorly with few
+# groups per integration (your data has ~14 groups, so 'joint' is the
+# only sensible choice if you ever turn this on).
+
+# --- Jump detection (cosmic ray flagging) ---
+skip_jump           False
+# Keep False — this is the cosmic-ray detection step. Never skip it for
+# real science data; without it, cosmic ray hits get misread as signal.
+
+jump_rejection_threshold   6.0
+# Sigma threshold above the ramp trend needed to flag a jump as a cosmic ray.
+# Default is 4.0, but 6.0-8.0 is recommended for TSO data to avoid excessive
+# false positives (real astrophysical signal getting mistaken for a jump).
+
+# minimum_sigclip_groups   100
+# Minimum number of groups before jump detection switches from the
+# two-point-difference method to sigma-clipping. Default 100. Your data
+# (~14 groups/integration) never reaches this, so it's effectively inactive
+# — listed here for completeness, not because it currently does anything.
+
+# ramp_fit_algorithm  'OLS_C'
+# Algorithm used to fit the ramp slope. 'OLS_C' (Ordinary Least Squares in C,
+# the default) is fast and standard. 'LIKELY' uses a maximum-likelihood
+# estimator instead — in principle more statistically robust for ramps with
+# few groups (relevant to your data), but slower. Worth trying as a later
+# comparison once your baseline pipeline is working; not necessary to set now.
+
+# ramp_fit_suppress_one_group  True
+# For pixels left with only one usable group after flagging, this forces
+# their slope to zero (True, default) rather than attempting to estimate it
+# from a single point. Leave as default unless you have a specific reason.
+
+# --- Ramp fitting / saturation flag tuning (advanced, optional) ---
+# update_sat_flags    False
+# expand_prev_group   False
+# dq_sat_mode         percentile
+# dq_sat_percentile   50
+# These four give finer control over how aggressively saturation is flagged
+# (e.g. flag a pixel as saturated if it's saturated in X% of integrations).
+# Leave commented/False unless you've specifically diagnosed that the
+# default CRDS saturation reference file is too conservative or too lax
+# for your target's brightness.
+
+# --- Custom calibration file overrides (rarely needed) ---
+# custom_linearity    False
+# linearity_file      /path/to/custom/linearity.fits
+# custom_mask         False
+# mask_file           /path/to/custom/mask.fits
+# Override the default CRDS linearity correction or bad-pixel mask with your
+# own file. Only relevant if you've identified a specific problem with the
+# default CRDS reference file for your dataset — not needed for a standard run.
+
+# --- Diagnostics ---
+isplots_S1          3
+nplots              5
+hide_plots          True
+verbose             True
+# isplots_S1: how many diagnostic plots (1=few, 3=some, 5=many).
+# nplots: how many integrations to show in per-integration figures.
+# hide_plots: save plots to file instead of popping up windows (keep True on
+#             a remote server).
+# verbose: print detailed step-by-step info to the log.
+
+# --- Project directory ---
+topdir              /mnt/data1/samir/Eureka/PROJECT_NAME
+# Root folder for this project. Everything below is relative to this.
+
+# Directories relative to topdir
+inputdir            data
+# Folder containing your _uncal.fits files.
+
+outputdir           S1
+# Folder where Stage 1 output (_rateints.fits etc.) will be saved.

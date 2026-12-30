@@ -1,0 +1,27 @@
+# Raw / large telescope data & intermediate products
+*.fits
+*.fits.gz
+*.h5
+*.hdf5
+*.pkl
+*.pickle
+*.sav
+*.npz
+*.npy
+*.tar
+*.tar.gz
+*.zip
+crds_cache/
+eureka_S2_calints/
+MultiNest_raw/
+
+# Python / Jupyter / virtual environments
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+.pytest_cache/
+.vscode/
+.DS_Store
+*.log

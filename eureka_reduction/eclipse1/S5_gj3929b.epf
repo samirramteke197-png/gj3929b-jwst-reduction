@@ -1,0 +1,81 @@
+# Eureka! Parameter File for Stage 5
+# Target: GJ 3929 b, MIRI/F1500W, secondary eclipse
+# Stage 5 fit-parameter docs:
+# https://eurekadocs.readthedocs.io/en/latest/ecf.html#stage-5-fit-parameters
+#
+# Format:
+# Name  Value  Free  PriorPar1  PriorPar2  PriorType
+#
+# Free options:
+# fixed, free, white_fixed, white_free, shared, independent
+#
+# PriorType:
+# U  = uniform, PriorPar1 lower bound, PriorPar2 upper bound
+# N  = normal,  PriorPar1 mean,        PriorPar2 sigma
+# LU = log-uniform
+#
+# CSV used for starter values:
+# C:\Users\HP\Downloads\lightcurve_15microns.csv
+# time range = 60864.334342626 to 60864.558264103
+# midpoint   = 60864.446303367
+#
+# Caveat:
+# Published ephemerides predict the nearest secondary eclipse about 12 hours
+# after this CSV midpoint. I therefore set t_secondary free over the CSV
+# window. Check your event timing before treating this as a final science fit.
+
+# ------------------
+# Eclipse parameter
+# ------------------
+# fp is planet/star flux ratio. 0.00012 = 120 ppm starter value.
+fp            0.00012        'free'         0.0          0.0015       U
+
+# rp is fixed here; it is needed for geometry but the eclipse depth is fp.
+# Rp/Rs = 0.03348 from the NASA Exoplanet Archive Kemmer et al. solution.
+rp            0.03348        'fixed'        0.0          0.1          U
+
+# ------------------
+# Orbital parameters
+# ------------------
+# Period and geometry are fixed for this first diagnostic fit.
+# Period/a/Rs/e/w/Rs are from NASA Exoplanet Archive literature values.
+per           2.616235       'fixed'        2.61620      2.61630      U
+
+# t0 is in the same time system as the CSV (~BJD - 2400000).
+# I set this locally so t_secondary ~ t0 + per/2 inside the CSV window.
+t0            60863.138185867 'fixed'       60863.0      60863.3      U
+
+# Let Stage 5 locate the eclipse center within this observed light-curve window.
+t_secondary   60864.446303367 'free'        60864.334342626 60864.558264103 U
+
+inc           89.65          'fixed'        88.0         90.0         U
+a             17.56          'fixed'        15.0         20.0         U
+ecc           0.0            'fixed'        0.0          0.2          U
+w             90.0           'fixed'        0.0          180.0        U
+
+# Stellar radius in solar radii. Keep fixed unless you explicitly fit light travel time.
+Rs            0.320          'fixed'        0.25         0.40         U
+
+# -------------------------
+# Limb darkening
+# -------------------------
+# Secondary eclipse does not need transit limb darkening.
+limb_dark     'uniform'      'independent'
+
+# -------------------------
+# Polynomial baseline
+# -------------------------
+# polynomial model uses time relative to the mean time of the light curve.
+# c0 is strongly recommended by Eureka. c1 handles a linear baseline slope.
+c0            1.0            'free'         1.0          0.10         N
+c1            0.0            'free'         0.0          0.50         N
+
+# If residuals show clear curvature, uncomment c2 and rerun:
+# c2          0.0            'free'         0.0          2.0          N
+
+# -------------------------
+# White noise
+# -------------------------
+# The CSV scatter is about 1888 ppm and median err/flux is about 636 ppm,
+# so scatter_mult starts near 3.0.
+scatter_mult  3.0            'free'         0.1          20.0         U

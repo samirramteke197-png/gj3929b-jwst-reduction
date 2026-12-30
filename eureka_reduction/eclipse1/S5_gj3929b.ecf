@@ -1,0 +1,83 @@
+# Eureka! Control File for Stage 5: Lightcurve Fitting
+# Target: GJ 3929 b, MIRI/F1500W, white-light secondary-eclipse starter fit
+# Stage 5 docs: https://eurekadocs.readthedocs.io/en/latest/ecf.html#stage-5
+#
+# IMPORTANT:
+# Stage 5 reads the real Eureka Stage 4 output folder, not the standalone CSV.
+# If your Stage 4 folder is not topdir/S4, change inputdir below.
+
+# Computing
+ncpu            7               # Keep below the NISER/HCF <10 core limit
+
+# Light-curve selection
+multwhite       False           # False for one white light curve
+allapers        False           # Use the newest/default aperture from Stage 4 inputdir
+
+# Manual clipping
+manual_clip     None            # Example if needed: [[0,1]] to remove first integration only
+
+# Fit parameter file
+fit_par         ./S5_gj3929b.epf
+
+# Fitting method
+# Start with lsq. After this works, change to [dynesty] or [emcee] for final uncertainties.
+fit_method      [lsq]
+
+# Astrophysical + systematics model
+# batman_ecl = secondary eclipse model
+# polynomial = time-polynomial baseline using c0, c1, ... from the EPF
+run_myfuncs     [batman_ecl,polynomial]
+
+# Light travel time
+# False is fine for a first diagnostic white-light fit. You can set True later with Rs fixed.
+compute_ltt     False
+
+# Limb darkening controls
+# Not important for secondary eclipse, so do not generate limb darkening here.
+use_generate_ld      None
+ld_file              None
+ld_file_white        None
+recenter_ld_prior    True
+
+# General fitter
+old_fitparams   None
+
+# Least-squares fitter
+lsq_method      Powell
+lsq_tol         1e-7
+lsq_maxiter     None
+
+# emcee settings, only used if fit_method includes emcee
+old_chain       None
+lsq_first       True
+run_nsteps      1000
+run_nwalkers    200
+run_nburn       500
+
+# dynesty settings, only used if fit_method includes dynesty
+run_nlive       'min'
+run_bound       'multi'
+run_sample      'auto'
+run_tol         0.01
+run_dynamic     False
+run_nlive_batch 'auto'
+run_pfrac       0.5
+
+# GP placeholders, only used if you add GP to run_myfuncs
+kernel_inputs   ['time']
+kernel_class    ['Matern32']
+GP_package      'celerite'
+
+# Diagnostics
+interp          False
+isplots_S5      5
+nbin_plot       None
+hide_plots      True
+verbose         True
+
+# Project directory
+topdir          /mnt/data1/samir/Eureka/gj3929b/eclipse1/
+
+# Directories relative to topdir
+inputdir        S4              # Change this if your Stage 4 output folder has another name
+outputdir       S5
